@@ -1376,6 +1376,18 @@ dataObj = LDB:NewDataObject("Magic Profiler", {
       end
       tooltip = QTIP:Acquire("MagicProfilerTooltip")
       tooltipAnchor = frame
+      -- Auto-hide releases the frame back to LibQTip's pool, where another addon
+      -- can acquire it. Drop our reference then, or the refresh timer keeps
+      -- drawing into (and later releases) someone else's tooltip.
+      tooltip.OnRelease = function(released)
+         if tooltip ~= released then return end
+         tooltip = nil
+         tooltipAnchor = nil
+         if tooltipTimer then
+            mod:CancelTimer(tooltipTimer)
+            tooltipTimer = nil
+         end
+      end
 
       FillTooltip()
 
